@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-select=none" />
+    <title>Sunwin LC79 Ultimate - New UI</title>
+    <style>
+        :root {
+            --red-3d: #ff0000;
+            --green-3d: #00ff44;
+            --panel-glass: rgba(255, 255, 255, 0.2); /* Thanh nháy màu sáng, không dùng màu đen */
+        }
+
+        body { margin: 0; background: #000; overflow: hidden; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        iframe { position: fixed; inset: 0; width: 100vw; height: 100vh; border: none; z-index: 1; }
+
+        #phien-box {
+            position: fixed; top: 12px; left: 12px;
+            background: #222; color: #00ff00;
+            padding: 6px 15px; border-radius: 8px;
+            font-weight: 800; font-size: 14px; z-index: 1000;
+            border: 1px solid #444;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+
+        #btn-api {
+            position: fixed; top: 12px; right: 12px;
+            background: #00d2ff; color: #000;
+            padding: 8px 18px; border-radius: 8px;
+            cursor: pointer; font-weight: 800; z-index: 1000; border: none;
+            transition: 0.2s;
+        }
+        #btn-api:active { transform: scale(0.95); }
+
+        /* Thanh nháy thiết kế hiện đại, màu nhạt và mờ */
+        #tool-wrapper {
+            position: fixed; top: 30%; left: 15%;
+            z-index: 9999; display: flex; align-items: center;
+            background: var(--panel-glass); 
+            backdrop-filter: blur(15px); /* Hiệu ứng mờ đục */
+            -webkit-backdrop-filter: blur(15px);
+            padding: 12px 20px; border-radius: 100px;
+            border: 1px solid rgba(255,255,255,0.3);
+            gap: 15px; touch-action: none;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+
+        .lamp {
+            width: 45px; height: 45px; border-radius: 50%;
+            transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 0.15; /* Lúc đầu màu nhạt và mờ */
+            position: relative;
+        }
+
+        /* Đèn Tài Đỏ */
+        #tai-lamp { background: var(--red-3d); color: var(--red-3d); }
+        /* Đèn Xỉu Xanh */
+        #xiu-lamp { background: var(--green-3d); color: var(--green-3d); }
+
+        .sun-center {
+            width: 42px; height: 42px; border-radius: 50%;
+            background: #000; display: flex; 
+            align-items: center; justify-content: center;
+            border: 2px solid #555;
+            box-shadow: inset 0 0 10px rgba(255,255,255,0.1);
+        }
+        .sun-center img { width: 80%; height: auto; border-radius: 50%; }
+
+        /* Hiệu ứng nháy rực rỡ, đậm màu 3D */
+        @keyframes pulse3D {
+            0%, 100% { 
+                opacity: 1; 
+                filter: brightness(1.3) saturate(2); 
+                box-shadow: 
+                    0 0 25px currentColor, 
+                    0 0 45px currentColor,
+                    inset 0 0 15px rgba(255,255,255,0.6); 
+            }
+            50% { 
+                opacity: 0.4; 
+                filter: brightness(1) saturate(1.2);
+                box-shadow: 0 0 10px currentColor;
+            }
+        }
+        
+        .is-active { animation: pulse3D 0.7s infinite; }
+    </style>
+</head>
+<body>
+
+<div id="phien-box">PHIÊN: <span id="v-phien">-------</span></div>
+<button id="btn-api" onclick="init()">GỌI API</button>
+
+<div id="tool-wrapper">
+    <div id="tai-lamp" class="lamp"></div>
+    
+    <div class="sun-center">
+        <img src="https://sf-static.upanhlaylink.com/img/image_20260308556228c396a6bb3e1386a8a0dab0555b.jpg" alt="Sun">
+    </div>
+
+    <div id="xiu-lamp" class="lamp"></div>
+</div>
+
+<iframe src="https://web.sunwin.lt/"></iframe>
+
+<script>
+    const API = "https://sunlaymaynkx.hacksieucap.pro/ttsunver2";
+    let running = false;
+
+    function init() {
+        if(running) return;
+        document.getElementById('btn-api').textContent = "ĐANG CHẠY...";
+        document.getElementById('btn-api').style.background = "#33ff33";
+        running = true;
+        update();
+        setInterval(update, 9000); // Cập nhật mỗi 9 giây
+    }
+
+    async function update() {
+        try {
+            const r = await fetch(API + "?v=" + Date.now());
+            const d = await r.json();
+            
+            // Cập nhật phiên tiếp theo
+            if(d.phien) {
+                document.getElementById('v-phien').textContent = Number(d.phien) + 1;
+            }
+
+            const res = (d.du_doan_van_sau || "").toLowerCase();
+            const t = document.getElementById('tai-lamp');
+            const x = document.getElementById('xiu-lamp');
+
+            // Reset đèn về trạng thái mờ ban đầu
+            t.classList.remove('is-active');
+            x.classList.remove('is-active');
+
+            // Kích hoạt đèn theo kết quả với hiệu ứng nháy đậm
+            if (res.includes("tài")) {
+                t.classList.add('is-active');
+            } else if (res.includes("xỉu")) {
+                x.classList.add('is-active');
+            }
+        } catch (e) {
+            console.error("Lỗi kết nối API");
+        }
+    }
+
+    // Kéo thả mượt mà cho mobile và desktop
+    const el = document.getElementById('tool-wrapper');
+    let dr = false, sx, sy, tx = 0, ty = 0;
+
+    el.addEventListener("pointerdown", (e) => { 
+        dr = true; 
+        sx = e.clientX - tx; 
+        sy = e.clientY - ty;
+        el.style.transition = "none"; // Tắt transition khi đang kéo
+    });
+
+    document.addEventListener("pointermove", (e) => {
+        if (!dr) return;
+        tx = e.clientX - sx; 
+        ty = e.clientY - sy;
+        el.style.transform = `translate(${tx}px, ${ty}px)`;
+    });
+
+    document.addEventListener("pointerup", () => { 
+        dr = false; 
+    });
+</script>
+</body>
+</html>
